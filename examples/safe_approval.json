@@ -1,0 +1,68 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "Approver acquires a handle, copies it without escalating rights, and the clerk's finite branch waits until the copied handle is present before submitting pay.",
+  "executors": [
+    {
+      "id": "approver",
+      "subject": "approver",
+      "entry": "acquire",
+      "nodes": {
+        "acquire": {
+          "op": "acquire",
+          "handle": "h_approver",
+          "object": "doc",
+          "rights": ["read", "approve"],
+          "next": "delegate"
+        },
+        "delegate": {
+          "op": "copy",
+          "source": "h_approver",
+          "target": "h_clerk",
+          "holder": "clerk",
+          "rights": ["approve"],
+          "next": "end"
+        },
+        "end": {"op": "terminate"}
+      }
+    },
+    {
+      "id": "clerk",
+      "subject": "clerk",
+      "entry": "decide",
+      "nodes": {
+        "decide": {
+          "type": "branch",
+          "when": {
+            "holds": {"subject": "clerk", "object": "doc", "permission": "approve"}
+          },
+          "true": "submit",
+          "false": "decide"
+        },
+        "submit": {
+          "op": "submit_action",
+          "action": "pay",
+          "handle": "h_clerk",
+          "permission": "approve",
+          "require_holder": true,
+          "next": "end"
+        },
+        "end": {"op": "terminate"}
+      }
+    }
+  ],
+  "objects": [
+    {"id": "doc", "permissions": ["read", "write", "approve"]}
+  ],
+  "actions": [
+    {"id": "pay", "publishes": {"paid": "yes"}}
+  ],
+  "flags": [
+    {"id": "paid", "scope": "public", "values": ["no", "yes"], "initial": "no"}
+  ],
+  "contracts": {
+    "forbidden_holdings": [
+      {"subject": "outsider", "object": "doc", "permissions": ["approve"]}
+    ],
+    "required_actions": ["pay"]
+  }
+}

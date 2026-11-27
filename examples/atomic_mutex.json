@@ -1,0 +1,33 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "The declared atomic region contains one critical address per executor. The finite graph never places both PCs in the region simultaneously.",
+  "executors": [
+    {
+      "id": "a",
+      "entry": "start",
+      "nodes": {
+        "start": {"type": "branch", "when": true, "true": "cs", "false": "start"},
+        "cs": {"op": "read_flag", "flag": "mode", "target": "seen", "next": "end"},
+        "end": {"op": "terminate"}
+      }
+    },
+    {
+      "id": "b",
+      "entry": "start",
+      "nodes": {
+        "start": {"type": "branch", "when": true, "true": "cs", "false": "start"},
+        "cs": {"op": "read_flag", "flag": "mode", "target": "seen", "next": "end"},
+        "end": {"op": "terminate"}
+      }
+    }
+  ],
+  "flags": [
+    {"id": "mode", "scope": "public", "values": ["open", "locked"], "initial": "locked"},
+    {"id": "seen", "scope": "local", "values": ["open", "locked"], "initial": "locked"}
+  ],
+  "objects": [],
+  "atomic_regions": [
+    {"id": "critical_section", "addresses": ["a:cs", "b:cs"]}
+  ],
+  "contracts": {}
+}

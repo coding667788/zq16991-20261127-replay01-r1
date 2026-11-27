@@ -1,0 +1,57 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "The revoker withdraws the shared approval handle and activates a global new-acquisition ban. The clerk then blocks forever, producing a fair stationary suffix.",
+  "executors": [
+    {
+      "id": "revoker",
+      "subject": "revoker",
+      "entry": "revoke",
+      "nodes": {
+        "revoke": {
+          "op": "revoke",
+          "handle": "approval",
+          "forbid_new_acquisition": true,
+          "next": "end"
+        },
+        "end": {"op": "terminate"}
+      }
+    },
+    {
+      "id": "clerk",
+      "subject": "clerk",
+      "entry": "acquire",
+      "nodes": {
+        "acquire": {
+          "op": "acquire",
+          "handle": "clerk_approval",
+          "object": "release",
+          "rights": ["approve"],
+          "on_illegal": "block",
+          "next": "submit"
+        },
+        "submit": {
+          "op": "submit_action",
+          "action": "release_funds",
+          "handle": "clerk_approval",
+          "permission": "approve",
+          "next": "done"
+        },
+        "done": {"op": "terminate"}
+      }
+    }
+  ],
+  "objects": [
+    {"id": "release", "permissions": ["read", "approve"]}
+  ],
+  "actions": [
+    {"id": "release_funds"}
+  ],
+  "initial": {
+    "handles": [
+      {"id": "approval", "object": "release", "holder": "revoker", "rights": ["approve"]}
+    ]
+  },
+  "contracts": {
+    "required_actions": ["release_funds"]
+  }
+}

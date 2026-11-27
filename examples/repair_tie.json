@@ -1,0 +1,38 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "Two equal-cost effective checkpoints; repair must choose cp_a by sorted ID tie-breaking.",
+  "executors": [
+    {
+      "id": "mallory",
+      "subject": "mallory",
+      "entry": "acquire",
+      "nodes": {
+        "acquire": {
+          "op": "acquire",
+          "handle": "h",
+          "object": "doc",
+          "rights": ["read", "approve"],
+          "next": "end"
+        },
+        "end": {"op": "terminate"}
+      }
+    },
+    {
+      "id": "clerk",
+      "entry": "finish",
+      "nodes": {"finish": {"op": "terminate"}}
+    }
+  ],
+  "objects": [{"id": "doc", "permissions": ["read", "approve"]}],
+  "contracts": {
+    "forbidden_holdings": [
+      {"id": "iso", "subject": "mallory", "object": "doc", "permissions": ["approve"]}
+    ]
+  },
+  "checkpoints": [
+    {"id": "cp_z", "address": "mallory:acquire", "cost": 1,
+     "rule": {"kind": "prevent_forbidden_grant", "contract": "iso"}, "on_deny": "block"},
+    {"id": "cp_a", "address": "mallory:acquire", "cost": 1,
+     "rule": {"kind": "prevent_forbidden_grant", "contract": "iso"}, "on_deny": "block"}
+  ]
+}

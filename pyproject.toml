@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskisolation"
+version = "1.0.0"
+description = "Finite-state object-isolation contract verifier and checkpoint repair CLI"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [{name = "Synthetic verification exercise"}]
+dependencies = []
+
+[project.scripts]
+taskisolation = "taskisolation.cli:main"
+taskisolation-check = "taskisolation.cli:check_main"
+taskisolation-repair = "taskisolation.cli:repair_main"
+
+[tool.setuptools]
+packages = ["taskisolation"]

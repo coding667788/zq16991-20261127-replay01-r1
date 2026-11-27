@@ -1,0 +1,27 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "A two-state producer-only cycle is syntactically legal but unfair because the clerk remains continuously enabled. Under the required weak fairness the clerk runs and completes pay.",
+  "executors": [
+    {
+      "id": "spinner",
+      "entry": "one",
+      "nodes": {
+        "one": {"type": "branch", "when": true, "true": "two", "false": "one"},
+        "two": {"type": "branch", "when": true, "true": "one", "false": "two"}
+      }
+    },
+    {
+      "id": "clerk",
+      "entry": "submit",
+      "nodes": {
+        "submit": {"op": "submit_action", "action": "pay", "next": "end"},
+        "end": {"op": "terminate"}
+      }
+    }
+  ],
+  "objects": [],
+  "actions": [{"id": "pay"}],
+  "contracts": {
+    "required_actions": ["pay"]
+  }
+}

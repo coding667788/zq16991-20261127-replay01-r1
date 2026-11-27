@@ -1,0 +1,64 @@
+{
+  "schema": "taskisolation/1.0",
+  "executors": [
+    {
+      "id": "mallory",
+      "subject": "mallory",
+      "entry": "acquire_approve",
+      "nodes": {
+        "acquire_approve": {
+          "op": "acquire",
+          "handle": "h_mallory",
+          "object": "doc",
+          "rights": ["approve"],
+          "on_illegal": "block",
+          "next": "done"
+        },
+        "done": {"op": "terminate"}
+      }
+    },
+    {
+      "id": "clerk",
+      "subject": "clerk",
+      "entry": "submit",
+      "nodes": {
+        "submit": {"op": "submit_action", "action": "pay", "next": "end"},
+        "end": {"op": "terminate"}
+      }
+    }
+  ],
+  "objects": [
+    {"id": "doc", "permissions": ["read", "write", "approve"]}
+  ],
+  "actions": [
+    {"id": "pay", "publishes": {"paid": "yes"}}
+  ],
+  "flags": [
+    {"id": "paid", "scope": "public", "values": ["no", "yes"], "initial": "no"}
+  ],
+  "contracts": {
+    "forbidden_holdings": [
+      {"id": "iso_doc_approve", "subject": "mallory", "object": "doc", "permissions": ["approve"]}
+    ],
+    "required_actions": ["pay"]
+  },
+  "checkpoints": [
+    {
+      "id": "cp_deny_mallory_approve",
+      "address": "mallory:acquire_approve",
+      "cost": 2,
+      "rule": {
+        "kind": "prevent_forbidden_grant",
+        "contract": "iso_doc_approve"
+      },
+      "on_deny": "block"
+    },
+    {
+      "id": "cp_expensive_late",
+      "address": "mallory:done",
+      "cost": 5,
+      "rule": {"kind": "forbid_holding", "subject": "mallory", "object": "doc", "permission": "approve"},
+      "on_deny": "block"
+    }
+  ]
+}

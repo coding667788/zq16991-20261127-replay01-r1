@@ -1,0 +1,56 @@
+{
+  "schema": "taskisolation/1.0",
+  "description": "Clerk is enabled only in the single state where the rotating token is held by clerk. The producer-only loop is therefore fair even though clerk is never scheduled.",
+  "executors": [
+    {
+      "id": "producer",
+      "subject": "producer",
+      "entry": "give",
+      "nodes": {
+        "give": {
+          "op": "cede",
+          "handle": "token",
+          "to": "clerk",
+          "next": "take_back"
+        },
+        "take_back": {
+          "op": "cede",
+          "handle": "token",
+          "to": "producer",
+          "next": "give"
+        }
+      }
+    },
+    {
+      "id": "clerk",
+      "subject": "clerk",
+      "entry": "pay",
+      "nodes": {
+        "pay": {
+          "op": "submit_action",
+          "action": "pay",
+          "handle": "token",
+          "permission": "read",
+          "require_holder": true,
+          "on_illegal": "block",
+          "next": "done"
+        },
+        "done": {"op": "terminate"}
+      }
+    }
+  ],
+  "objects": [
+    {"id": "doc", "permissions": ["read", "approve"]}
+  ],
+  "actions": [
+    {"id": "pay"}
+  ],
+  "initial": {
+    "handles": [
+      {"id": "token", "object": "doc", "holder": "producer", "rights": ["read"]}
+    ]
+  },
+  "contracts": {
+    "required_actions": ["pay"]
+  }
+}
